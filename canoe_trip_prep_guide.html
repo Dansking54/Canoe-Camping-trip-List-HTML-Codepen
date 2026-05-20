@@ -1,0 +1,425 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 1rem 0 0.5rem; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 1.5rem; }
+  .tab { padding: 6px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); font-size: 13px; cursor: pointer; background: transparent; color: var(--color-text-secondary); transition: all 0.15s; }
+  .tab.active { background: var(--color-background-info); color: var(--color-text-info); border-color: transparent; font-weight: 500; }
+  .tab:hover:not(.active) { background: var(--color-background-secondary); }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .card-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 8px; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: var(--border-radius-md); font-weight: 500; }
+  .badge-req { background: var(--color-background-danger); color: var(--color-text-danger); }
+  .badge-opt { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .badge-warn { background: var(--color-background-warning); color: var(--color-text-warning); }
+  .badge-info { background: var(--color-background-info); color: var(--color-text-info); }
+  .badge-ok { background: var(--color-background-success); color: var(--color-text-success); }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; color: var(--color-text-primary); cursor: pointer; }
+  .check-item:last-child { border-bottom: none; }
+  .check-item input[type=checkbox] { margin-top: 2px; flex-shrink: 0; cursor: pointer; }
+  .check-item label { cursor: pointer; flex: 1; line-height: 1.5; }
+  .check-item.done label { text-decoration: line-through; color: var(--color-text-tertiary); }
+  .note { font-size: 11px; color: var(--color-text-secondary); display: block; margin-top: 2px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+  .info-row { display: flex; justify-content: space-between; align-items: baseline; padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { color: var(--color-text-secondary); }
+  .info-val { font-weight: 500; color: var(--color-text-primary); }
+  .tip { background: var(--color-background-info); border-left: 3px solid #378ADD; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: 10px 14px; font-size: 13px; color: var(--color-text-info); margin-bottom: 0.75rem; line-height: 1.5; }
+  .warn-box { background: var(--color-background-warning); border-left: 3px solid #BA7517; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: 10px 14px; font-size: 13px; color: var(--color-text-warning); margin-bottom: 0.75rem; line-height: 1.5; }
+  .ok-box { background: var(--color-background-success); border-left: 3px solid #3B6D11; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: 10px 14px; font-size: 13px; color: var(--color-text-success); margin-bottom: 0.75rem; line-height: 1.5; }
+  .prog-bar { background: var(--color-background-secondary); border-radius: 999px; height: 6px; margin-bottom: 0.5rem; overflow: hidden; }
+  .prog-fill { background: #378ADD; height: 100%; border-radius: 999px; transition: width 0.3s; }
+  .prog-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 1rem; }
+  h3 { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin: 1rem 0 0.5rem; }
+  .section-head { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin: 1rem 0 0.4rem; }
+  .link { color: var(--color-text-info); text-decoration: underline; cursor: pointer; font-size: 13px; }
+  .schedule-row { display: grid; grid-template-columns: 90px 1fr; gap: 8px; align-items: start; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; }
+  .schedule-row:last-child { border-bottom: none; }
+  .sched-time { color: var(--color-text-secondary); font-size: 12px; padding-top: 2px; }
+  .day-header { font-size: 13px; font-weight: 500; background: var(--color-background-secondary); padding: 6px 10px; border-radius: var(--border-radius-md); margin: 1rem 0 0.5rem; color: var(--color-text-primary); }
+  .send-btn { padding: 6px 14px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: transparent; font-size: 13px; color: var(--color-text-secondary); cursor: pointer; margin-top: 0.75rem; }
+  .send-btn:hover { background: var(--color-background-secondary); }
+</style>
+
+<h2 class="sr-only">Canoe camping trip prep guide — checklist, gear, schedule and tips</h2>
+
+<div style="padding: 1rem 0 0;">
+  <p style="font-size: 13px; color: var(--color-text-secondary);">Rivière-Rouge, QC · May 25–27, 2026 · Physical Education 109-1M2</p>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="show('checklist')"><i class="ti ti-checklist" aria-hidden="true"></i> Checklist</button>
+  <button class="tab" onclick="show('gear')"><i class="ti ti-backpack" aria-hidden="true"></i> Gear guide</button>
+  <button class="tab" onclick="show('camera')"><i class="ti ti-camera" aria-hidden="true"></i> Camera & filming</button>
+  <button class="tab" onclick="show('schedule')"><i class="ti ti-calendar" aria-hidden="true"></i> Schedule</button>
+  <button class="tab" onclick="show('grade')"><i class="ti ti-school" aria-hidden="true"></i> Grade tips</button>
+</div>
+
+<div id="checklist" class="section active">
+  <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  <p class="prog-label" id="prog-label">0 of 0 items checked</p>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Must-haves <span class="badge badge-req">Required by instructor</span></div>
+    <div id="list-required"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-shirt" aria-hidden="true"></i> Clothing</div>
+    <div id="list-clothing"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-moon" aria-hidden="true"></i> Sleep & shelter</div>
+    <div id="list-sleep"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-first-aid-kit" aria-hidden="true"></i> Toiletries & safety</div>
+    <div id="list-safety"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-salad" aria-hidden="true"></i> Food & drink</div>
+    <div id="list-food"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-star" aria-hidden="true"></i> Optional but recommended</div>
+    <div id="list-optional"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-x" aria-hidden="true"></i> NOT allowed on trip <span class="badge badge-req">Important</span></div>
+    <div id="list-banned"></div>
+  </div>
+</div>
+
+<div id="gear" class="section">
+  <div class="tip"><strong>Your trip is canoe camping, not backpacking.</strong> Gear goes in the canoe most of the time — you only portage (carry) between water segments. So weight matters less than keeping everything dry.</div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-moon" aria-hidden="true"></i> Sleeping bag</div>
+      <div class="info-row"><span class="info-label">Nights expected temp</span><span class="info-val">~3°C (37°F)</span></div>
+      <div class="info-row"><span class="info-label">Recommended rating</span><span class="info-val">0°C comfort or colder</span></div>
+      <div class="info-row"><span class="info-label">Fill type</span><span class="info-val">Synthetic (stays warm when wet)</span></div>
+      <div class="info-row"><span class="info-label">Good budget option</span><span class="info-val">Kelty Cosmic 20 (~$90)</span></div>
+      <div class="info-row"><span class="info-label">Mid-range option</span><span class="info-val">Marmot Trestles Elite 20 (~$160)</span></div>
+      <p style="font-size:12px; color: var(--color-text-secondary); margin-top: 8px;">Look for bags with an ISO/EN comfort rating at or below 0°C. Bring warm layers to wear inside — a merino base layer adds ~5°C to your comfort range. Avoid cotton.</p>
+      <button class="send-btn" onclick="sendPrompt('What sleeping bag should I buy for my canoe camping trip at Rivière-Rouge in late May with 3°C nights? Budget is under $150.')">Ask Claude for a sleeping bag pick ↗</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-backpack" aria-hidden="true"></i> Main bag / canoe pack</div>
+      <div class="tip" style="margin-bottom: 8px;">Since gear rides in the canoe, a waterproof/roll-top dry bag pack is more important than a lightweight hiking pack.</div>
+      <div class="info-row"><span class="info-label">Best canoe option</span><span class="info-val">Chinook Chemun Portage Pack (~$70)</span></div>
+      <div class="info-row"><span class="info-label">Good dry bag pack</span><span class="info-val">Advanced Elements Blast 22L (~$60)</span></div>
+      <div class="info-row"><span class="info-label">Premium waterproof</span><span class="info-val">YETI Panga 28 (~$300)</span></div>
+      <p style="font-size:12px; color: var(--color-text-secondary); margin-top: 8px;">Roll-top closure is key — a regular backpack will get soaked. If budget is tight, put your regular bag inside a dry bag liner (cheap option, ~$15).</p>
+      <button class="send-btn" onclick="sendPrompt('I need a budget canoe camping backpack with a roll-top or waterproof design. Where can I order one in Canada quickly and cheaply?')">Find where to order in Canada ↗</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-yoga" aria-hidden="true"></i> Sleeping pad</div>
+      <div class="warn-box">The document says blue foam mats are provided. But a personal inflatable pad on top = much better sleep and more warmth.</div>
+      <div class="info-row"><span class="info-label">Provided</span><span class="info-val">Blue foam mat ✓</span></div>
+      <div class="info-row"><span class="info-label">R-value for 3°C nights</span><span class="info-val">R-3 minimum, R-4+ ideal</span></div>
+      <div class="info-row"><span class="info-label">Budget option</span><span class="info-val">Klymit Static V2 (~$60)</span></div>
+      <p style="font-size:12px; color: var(--color-text-secondary); margin-top:8px;">The ground steals heat faster than cold air — your sleeping pad matters as much as your bag.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-shoe" aria-hidden="true"></i> Footwear (critical)</div>
+      <div class="warn-box">No flip flops. No Crocs. These are explicitly banned.</div>
+      <div class="info-row"><span class="info-label">On water</span><span class="info-val">Water shoes or sandals with back strap</span></div>
+      <div class="info-row"><span class="info-label">At camp</span><span class="info-val">Second pair of shoes or sandals</span></div>
+      <div class="info-row"><span class="info-label">Budget pick</span><span class="info-val">Merrell Hydro Moc / Teva Hurricane (~$40–60)</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-lamp" aria-hidden="true"></i> Headlamp</div>
+      <div class="info-row"><span class="info-label">Budget option</span><span class="info-val">Black Diamond Spot ($35)</span></div>
+      <div class="info-row"><span class="info-label">Cheap option</span><span class="info-val">Generic on Amazon (~$12)</span></div>
+      <p style="font-size:12px; color: var(--color-text-secondary); margin-top:8px;">Get one with red night mode. Bring extra AAA batteries.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-bug" aria-hidden="true"></i> Bug protection</div>
+      <div class="info-row"><span class="info-label">Rivière-Rouge in late May</span><span class="info-val">Bug season — plan accordingly</span></div>
+      <div class="info-row"><span class="info-label">Repellent</span><span class="info-val">DEET 30%+ (required)</span></div>
+      <div class="info-row"><span class="info-label">Buff</span><span class="info-val">Optional but highly useful</span></div>
+      <p style="font-size:12px; color: var(--color-text-secondary); margin-top:8px;">Long sleeves on the water aren't just for warmth — they cut bug exposure dramatically.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-sparkles" aria-hidden="true"></i> Extra gear not on the list but worth bringing</div>
+    <div style="font-size: 13px; line-height: 1.7; color: var(--color-text-primary);">
+      <div style="padding: 4px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">🧤 <strong>Thin gloves</strong> — paddling on cold mornings makes your hands numb fast. Lightweight bike gloves or paddle gloves.</div>
+      <div style="padding: 4px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">🧊 <strong>Dry bags for valuables</strong> — small 5L dry sack for your phone, wallet, car keys inside your main bag.</div>
+      <div style="padding: 4px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">💊 <strong>Personal first aid kit</strong> — blister pads, ibuprofen, antihistamine. Small kit, big difference.</div>
+      <div style="padding: 4px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">🔋 <strong>Portable battery / power bank</strong> — no outlets at camp. Charge your phone and camera batteries in advance.</div>
+      <div style="padding: 4px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">🧴 <strong>Chamois/quick-dry towel</strong> — your regular cotton towel stays damp all day. A Packtowl or generic microfiber dries in 20 min.</div>
+      <div style="padding: 4px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">🕶️ <strong>Polarized sunglasses</strong> — water glare is intense. Polarized lenses also help you see below the surface when reading the river.</div>
+      <div style="padding: 4px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">🧻 <strong>Toilet paper + small trowel</strong> — outdoor bathrooms are rustic. Bring your own supply.</div>
+      <div style="padding: 4px 0;">🪢 <strong>Paracord (5m)</strong> — hanging wet clothes, securing gear, improvising. Weighs nothing.</div>
+    </div>
+  </div>
+</div>
+
+<div id="camera" class="section">
+  <div class="warn-box"><strong>Canon EOS 50D concern:</strong> The 50D is not weather-sealed. It is at real risk from rain, water spray, and humidity on a river camping trip. That said, filming camp vibes and forest shots is a different situation than filming from inside the canoe.</div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-droplet-off" aria-hidden="true"></i> In the canoe — risky</div>
+      <div style="font-size: 13px; color: var(--color-text-primary); line-height: 1.7;">
+        <p>Filming while paddling = real danger to the camera. You're close to the water, spray is constant on moving rivers, and a capsize means instant death for the 50D.</p>
+        <p style="margin-top: 8px;"><strong>If you want in-canoe shots:</strong> use your phone in a waterproof case (like a Mophie Juice Pack or cheap universal waterproof pouch ~$10). The footage is fine for social/YouTube and your camera stays dry on shore.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-trees" aria-hidden="true"></i> Camp & forest — totally fine</div>
+      <div class="ok-box">This is where your 50D shines. Camp vibes, golden hour on the river bank, portraits, morning mist — none of these expose it to water danger.</div>
+      <div style="font-size: 13px; color: var(--color-text-primary); line-height: 1.7;">
+        <p>Plan your camera use around shore time: evening after canoeing, morning before launch, around camp. That's where cinematic footage comes from anyway.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-shield" aria-hidden="true"></i> Protecting your camera</div>
+    <div style="font-size: 13px; color: var(--color-text-primary); line-height: 1.7;">
+      <div style="padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">📦 <strong>Transport in a dry bag</strong> — when it's not in use and you're on the water, your 50D should be in a sealed dry bag or a Pelican-style hard case inside your bag. A generic 10L roll-top dry bag (~$15 on Amazon) is enough.</div>
+      <div style="padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">🌧️ <strong>Rain cover</strong> — even at camp, rain can start fast. A camera rain sleeve (~$8) folds into nothing and can save your camera. Or just use a zip-lock bag in an emergency.</div>
+      <div style="padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">🧪 <strong>Silica gel packets</strong> — put 2–3 inside your dry bag with the camera. Kills condensation from temperature changes.</div>
+      <div style="padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">🔋 <strong>Extra batteries</strong> — cold kills battery life fast. Bring 2 spares minimum and store them in an inner pocket (body heat helps).</div>
+      <div style="padding: 5px 0;">💾 <strong>Extra memory cards</strong> — bring at least 2 cards and back up footage each night if possible.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-video" aria-hidden="true"></i> Cinematic vlog tips for this trip</div>
+    <div style="font-size: 13px; color: var(--color-text-primary); line-height: 1.7;">
+      <p>The Rivière-Rouge is genuinely beautiful country — rapids, forest, riverside campsites. Your 50D with a kit lens or 50mm will get stunning footage. Here's what works:</p>
+      <ul style="margin: 8px 0 0 16px; line-height: 1.9;">
+        <li><strong>Golden hour is everything</strong> — 6–8pm after supper is your window. Plan to have the camera out then.</li>
+        <li><strong>Log or flat picture style</strong> — if your 50D supports it, shoot in a flat/neutral profile for more colour-grading flexibility.</li>
+        <li><strong>Slow motion at camp</strong> — paddle strokes, campfire flames, people laughing. Even 60fps slowed in post looks cinematic.</li>
+        <li><strong>Fixed-angle B-roll</strong> — set the camera on a rock/tree stump, hit record, paddle past. No gimbal needed.</li>
+        <li><strong>Protect the mic</strong> — your 50D's onboard mic will be terrible outdoors. For better audio, use your phone as a recorder nearby and sync in editing.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-backpack" aria-hidden="true"></i> Camera-friendly bag options</div>
+    <div class="tip">You need one bag that holds camping gear AND camera gear safely. Here are two approaches:</div>
+    <div style="font-size: 13px; color: var(--color-text-primary); line-height: 1.7;">
+      <p><strong>Option A (budget, ~$80–100):</strong> Get a regular canoe/dry bag for your camping gear, and a small padded camera sling or pouch (~$25) that stays in your tent. Keep the camera dry-bagged during transit, sling it over your shoulder during shore time.</p>
+      <p style="margin-top: 8px;"><strong>Option B (hybrid, ~$150–200):</strong> WANDRD PRVKE 21L or Shimoda Explore 30 — both have a removable camera cube inside a weather-resistant hiking pack. The camera module protects the body, the outer pack holds clothes. Not a true canoe pack but workable for this trip.</p>
+      <p style="margin-top: 8px;"><strong>The real key:</strong> whatever bag you use, your camera should be inside a dry bag before it goes in the canoe. No exceptions.</p>
+    </div>
+    <button class="send-btn" onclick="sendPrompt('What is the best budget backpack for a 3-day canoe camping trip that can also carry camera equipment like a DSLR? I need something under $150 that I can order in Canada.')">Ask for a specific recommendation ↗</button>
+  </div>
+</div>
+
+<div id="schedule" class="section">
+  <div class="card">
+    <div class="card-title"><i class="ti ti-calendar-event" aria-hidden="true"></i> Key dates</div>
+    <div class="info-row"><span class="info-label">Equipment checkout (before trip)</span><span class="info-val">10am–11:30am, Champlain Gym</span></div>
+    <div class="info-row"><span class="info-label">All items verified</span><span class="info-val">At the first meeting — bring everything</span></div>
+    <div class="info-row"><span class="info-label">Departure</span><span class="info-val">Mon May 25, ~11:30am, front entrance</span></div>
+    <div class="info-row"><span class="info-label">Return</span><span class="info-val">Wed May 27, ~6pm, Champlain</span></div>
+    <div class="info-row"><span class="info-label">Location</span><span class="info-val">Rivière-Rouge, QC</span></div>
+  </div>
+
+  <div class="card">
+    <div class="day-header">Day 1 — Monday May 25</div>
+    <div class="schedule-row"><span class="sched-time">11:00–11:30</span><span>Load bus, depart Champlain</span></div>
+    <div class="schedule-row"><span class="sched-time">14:00–15:30</span><span>Arrive Rivière-Rouge, unload, set up tents</span></div>
+    <div class="schedule-row"><span class="sched-time">17:00–18:00</span><span>Supper at campsite</span></div>
+    <div class="schedule-row"><span class="sched-time">19:00–20:00</span><span>Safety lecture + canoe anatomy + dryland strokes (possibly on river)</span></div>
+    <div class="schedule-row"><span class="sched-time">20:00–22:30</span><span>Free time 🎥 <em>good camera time</em></span></div>
+    <div class="schedule-row"><span class="sched-time">23:00</span><span>Lights out</span></div>
+
+    <div class="day-header">Day 2 — Tuesday May 26</div>
+    <div class="schedule-row"><span class="sched-time">7:00</span><span>Wake up</span></div>
+    <div class="schedule-row"><span class="sched-time">7:30–8:30</span><span>Breakfast</span></div>
+    <div class="schedule-row"><span class="sched-time">9:00–15:30</span><span>On the river all day (Kerry's class)</span></div>
+    <div class="schedule-row"><span class="sched-time">15:30–16:00</span><span>Off river, shuttle back to camp</span></div>
+    <div class="schedule-row"><span class="sched-time">17:00–18:00</span><span>Supper (first off river helps cook)</span></div>
+    <div class="schedule-row"><span class="sched-time">19:30–20:00</span><span>Assignment #2</span></div>
+    <div class="schedule-row"><span class="sched-time">20:00–22:30</span><span>Free time 🎥 <em>golden hour shots</em></span></div>
+
+    <div class="day-header">Day 3 — Wednesday May 27</div>
+    <div class="schedule-row"><span class="sched-time">7:00</span><span>Wake up + pack all non-river gear</span></div>
+    <div class="schedule-row"><span class="sched-time">8:45–13:45</span><span>Final day on the river (Kerry's class)</span></div>
+    <div class="schedule-row"><span class="sched-time">13:45–14:30</span><span>Disembark + load canoes</span></div>
+    <div class="schedule-row"><span class="sched-time">14:30–16:00</span><span>Pick up gear, 8 min to change, board bus</span></div>
+    <div class="schedule-row"><span class="sched-time">18:00</span><span>Arrive Champlain, return equipment, hang tents</span></div>
+  </div>
+
+  <div class="warn-box"><strong>Bring your own lunch for Day 1 (Saturday)</strong> — all other meals are provided (burgers, pasta, wraps, etc.).</div>
+  <div class="tip">Check MIO/Moodle often for schedule changes. The instructor mentioned schedule flexibility depending on conditions.</div>
+</div>
+
+<div id="grade" class="section">
+  <div class="card">
+    <div class="card-title"><i class="ti ti-award" aria-hidden="true"></i> What affects your grade</div>
+    <div style="font-size: 13px; color: var(--color-text-primary); line-height: 1.7;">
+      <div style="padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">📋 <strong>Assignment #1 (already due)</strong> — the canoe intro questions with stroke knowledge, safety rules, etc.</div>
+      <div style="padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">📋 <strong>Assignment #2</strong> — completed on Day 2 evening at camp (19:30–20:00). Make sure you're back from the river and ready.</div>
+      <div style="padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">🧪 <strong>Moodle quiz</strong> — log in ASAP if you haven't already. Your instructor mentioned this.</div>
+      <div style="padding: 5px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">🏊 <strong>Skill assessment on water</strong> — the course notes list skills you need to achieve (paddle 50m straight, stop, spin, T-rescue, etc.) and skills you should achieve (eddy in/out, ferry, class I–II rapids).</div>
+      <div style="padding: 5px 0;">📱 <strong>Instagram/Facebook</strong> — the instructor asked students to follow the college phys ed accounts. Small thing, easy mark.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-target" aria-hidden="true"></i> Skills you'll be assessed on</div>
+    <div class="section-head">Must achieve (required)</div>
+    <div style="font-size: 13px; line-height: 1.8; color: var(--color-text-primary);">
+      Enter/exit canoe safely · Paddle 50m in straight line · Stop cleanly · Reverse 20m straight · Move canoe sideways both directions · Spin the canoe · Turn 90° and 180° · Empty a submerged canoe · T-rescue · Portage a canoe
+    </div>
+    <div class="section-head">Should achieve (bonus level)</div>
+    <div style="font-size: 13px; line-height: 1.8; color: var(--color-text-primary);">
+      Eddy in and out of a rapid · Ferry a rapid · Read a rapid and find the safe "V" · Canoe a class I and II rapid
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-bulb" aria-hidden="true"></i> Tips to stand out</div>
+    <ul style="font-size: 13px; line-height: 1.9; color: var(--color-text-primary); margin-left: 16px;">
+      <li>Show up with all required items verified — the instructor checks this at the meeting.</li>
+      <li>Know your strokes before you get on the water. Review the YouTube videos from Assignment #1 the night before.</li>
+      <li>Remember TILT-ANGLE-SPEED for rapids. The instructor emphasized this in the course notes.</li>
+      <li>Volunteer for camp duties (cooking, cleaning, water) — participation matters.</li>
+      <li>Be a good canoe partner — communication in a tandem canoe is graded implicitly.</li>
+      <li>PFD snug at all times within 5m of water. Safety violations = bad grade.</li>
+    </ul>
+    <button class="send-btn" onclick="sendPrompt('Can you quiz me on canoe strokes? I need to know: forward stroke, J stroke, sweep stroke, draw stroke, cross draw. Ask me one at a time.')">Get quizzed on canoe strokes ↗</button>
+  </div>
+</div>
+
+<script>
+const items = {
+  required: [
+    { label: "Helmet (bike helmet)", note: "Must bring to verification meeting" },
+    { label: "PFD (life jacket) — snug at all times near water", note: "Course safety rule — non-negotiable" },
+    { label: "Water bottles", note: "Enough for a full day on the river" },
+    { label: "Sleeping bag", note: "Warmest you have — nights hit 3°C" },
+    { label: "Rain gear", note: "Full waterproof jacket/pants" },
+    { label: "Headlamp or flashlight", note: "Required" },
+    { label: "Insect repellent", note: "Late May = bug season at Rivière-Rouge" },
+    { label: "Sunscreen", note: "" },
+  ],
+  clothing: [
+    { label: "Cap or hat", note: "" },
+    { label: "Long sleeve top (NOT cotton) for on water", note: "Synthetic or merino only" },
+    { label: "T-shirt (NOT cotton) for on water", note: "Bring 2 if possible" },
+    { label: "Water shoes OR sandals with back strap", note: "No flip-flops, no Crocs" },
+    { label: "Second pair of shoes/sandals for camp", note: "" },
+    { label: "Fleece and/or hoodie", note: "" },
+    { label: "Pants (non-cotton)", note: "" },
+    { label: "Extra warm socks", note: "Multiple pairs" },
+    { label: "Long underwear", note: "For cold nights (3°C)" },
+    { label: "Toque", note: "Listed as IMPORTANT by instructor" },
+    { label: "Bathing suit", note: "2 recommended" },
+    { label: "Small down jacket (if you own one)", note: "Optional but great" },
+  ],
+  sleep: [
+    { label: "Sleeping bag", note: "The warmest you have — aim for 0°C comfort rating" },
+    { label: "Small pillow", note: "" },
+    { label: "Blue foam mat", note: "Provided by school — just confirm pickup" },
+    { label: "Personal camping mattress (mouth-inflated)", note: "Optional but instructor recommends it" },
+  ],
+  safety: [
+    { label: "Minimal toiletries: toothpaste, soap, deodorant", note: "" },
+    { label: "Towel", note: "Quick-dry microfiber is better than cotton" },
+    { label: "Knee pads", note: "Optional but HIGHLY recommended by past students — kneeling in canoe hurts" },
+    { label: "Buff / neck gaiter", note: "Optional — helps with bugs and cold" },
+    { label: "Bike gloves", note: "Optional — protects hands while paddling" },
+  ],
+  food: [
+    { label: "Lunch for Day 1 (Saturday/Monday May 25)", note: "The only meal not provided — everything else is supplied" },
+    { label: "Personal snacks for the full trip", note: "Supplement provided meals" },
+    { label: "Your favourite snack", note: "Instructor said bring it!" },
+  ],
+  optional: [
+    { label: "Small dry bag (5L) for phone/wallet/keys", note: "Not on list but very useful" },
+    { label: "Polarized sunglasses", note: "Cuts water glare significantly" },
+    { label: "Portable power bank", note: "No outlets at camp — charge camera batteries in advance" },
+    { label: "Quick-dry microfiber towel", note: "Cotton towels stay wet all day" },
+    { label: "Personal first aid kit", note: "Blister pads, ibuprofen, antihistamine" },
+    { label: "Silica gel packets for camera", note: "Fight condensation in dry bag" },
+    { label: "Camera rain sleeve (~$8)", note: "Protects 50D from sudden rain at camp" },
+    { label: "Extra camera batteries (x2)", note: "Cold kills battery life" },
+    { label: "Extra memory cards", note: "" },
+    { label: "Paracord (~5m)", note: "Hanging wet gear, securing stuff" },
+    { label: "Toilet paper + trowel", note: "Rustic facilities" },
+  ],
+  banned: [
+    { label: "❌ Alcohol or drugs", note: "" },
+    { label: "❌ Vape or tobacco", note: "" },
+    { label: "❌ Jeans", note: "Cotton denim is dangerous when wet and cold" },
+    { label: "❌ Any cotton clothing on the water", note: "Cotton kills — stays wet, loses insulation" },
+    { label: "❌ Flip-flops", note: "" },
+    { label: "❌ Crocs", note: "" },
+    { label: "❌ Unnecessary items", note: "Keep it minimal" },
+  ]
+};
+
+let total = 0;
+let checked = 0;
+
+function buildList(id, arr, showCheck) {
+  const el = document.getElementById('list-' + id);
+  if (!el) return;
+  arr.forEach((item, i) => {
+    const uid = id + '-' + i;
+    const div = document.createElement('div');
+    div.className = 'check-item';
+    div.id = 'ci-' + uid;
+    if (showCheck) {
+      total++;
+      div.innerHTML = `<input type="checkbox" id="${uid}" onchange="toggle('${uid}')"><label for="${uid}">${item.label}${item.note ? '<span class="note">'+item.note+'</span>' : ''}</label>`;
+    } else {
+      div.innerHTML = `<label style="cursor:default">${item.label}${item.note ? '<span class="note">'+item.note+'</span>' : ''}</label>`;
+    }
+    el.appendChild(div);
+  });
+}
+
+buildList('required', items.required, true);
+buildList('clothing', items.clothing, true);
+buildList('sleep', items.sleep, true);
+buildList('safety', items.safety, true);
+buildList('food', items.food, true);
+buildList('optional', items.optional, true);
+buildList('banned', items.banned, false);
+
+document.getElementById('prog-label').textContent = '0 of ' + total + ' items checked';
+
+function toggle(uid) {
+  const cb = document.getElementById(uid);
+  const row = document.getElementById('ci-' + uid);
+  if (cb.checked) { checked++; row.classList.add('done'); }
+  else { checked--; row.classList.remove('done'); }
+  const pct = Math.round((checked / total) * 100);
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = checked + ' of ' + total + ' items checked';
+}
+
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
